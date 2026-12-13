@@ -1,28 +1,27 @@
 # eternal-return-api
 
-[![CI](https://github.com/adgjmptw2/eternal-return-api/actions/workflows/ci.yml/badge.svg)](https://github.com/adgjmptw2/eternal-return-api/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/eternal-return-api)](https://www.npmjs.com/package/eternal-return-api)
+[![CI](https://github.com/TRNokdu/eternal-return-api-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/TRNokdu/eternal-return-api-lite/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/eternal-return-api-lite)](https://www.npmjs.com/package/eternal-return-api-lite)
 
 Unofficial TypeScript client for the [Eternal Return Open API](https://developer.eternalreturn.io).
 
 The code comes from [ERCraft](https://ercraft.net), an Eternal Return stats site that runs on this API. The parts that took debugging to get right are built in: rate limiting, 429 retries, error codes inside HTTP 200 responses, and field name changes between API versions.
 
-[한국어](https://github.com/adgjmptw2/eternal-return-api/blob/main/README.ko.md) · [API reference](https://adgjmptw2.github.io/eternal-return-api/) · [Field guide](GUIDE.md) · [Game data tables](DATA.md)
+[한국어](README.ko.md) · [API reference](https://trnokdu.github.io/eternal-return-api-lite/)
 
 - No runtime dependencies. Uses built-in `fetch`; Node 18+ (CI tests Node 18, 20, 22 and 24).
 - ESM only: `import`, not `require`.
 - Full TypeScript types for common responses. Unknown fields are preserved.
-- Python: [`pip install eternal-return-api`](python/README.md), with the same sync, watching, teams, tiers and names.
 
 ## Install
 
 ```sh
-npm install eternal-return-api
+npm install eternal-return-api-lite
 ```
 
 ## Use
 
 ```ts
-import { ErClient, MatchingMode, groupTeams, rankTier, rpChange, summarizeGames } from 'eternal-return-api'
+import { ErClient, MatchingMode, groupTeams, rankTier, rpChange, summarizeGames } from 'eternal-return-api-lite'
 
 const er = new ErClient({ apiKey: process.env.ER_API_KEY! })
 
@@ -75,7 +74,7 @@ Get an API key at [developer.eternalreturn.io](https://developer.eternalreturn.i
 Stats sites and bots fetch the same players again and again, so paging through the whole list each time wastes requests. ERCraft's first search once took 5.3 seconds because it paged down from the newest game to find games it already had. Jumping there with the `next` cursor cut the search to 1.75 seconds.
 
 ```ts
-import { isGameFinished } from 'eternal-return-api'
+import { isGameFinished } from 'eternal-return-api-lite'
 
 // Only games newer than the newest one you have. One request when there are a few.
 const { games, newestGameId } = await er.syncUserGames(uid, { after: saved })
@@ -140,7 +139,7 @@ API errors and timeouts throw `ErApiError` with `status` (HTTP status, or the bo
 The API allows about one request per second, so a bot with many users hits the rate limit quickly. A cache answers repeated lookups without calling the API. Disabled by default.
 
 ```ts
-import { ErClient, MemoryCache } from 'eternal-return-api'
+import { ErClient, MemoryCache } from 'eternal-return-api-lite'
 
 const er = new ErClient({ apiKey, cache: new MemoryCache({ maxEntries: 1000 }) })
 ```
@@ -197,44 +196,16 @@ names.weaponType('Glove')          // weapon type name in the chosen language
 
 ## Testing without an API key
 
-`eternal-return-api/testing` serves made-up responses in the shape of the real API: two ranked games with every player, the leaderboard, and the tables and localization keys they need. Nothing in them comes from the API: names, codes and numbers are invented. The field names and the relations between fields follow the real API, as described in the field guide.
+`eternal-return-api-lite/testing` serves made-up responses in the shape of the real API: two ranked games with every player, the leaderboard, and the tables and localization keys they need. Nothing in them comes from the API: names, codes and numbers are invented. The field names and the relations between fields follow the real API, as described in the field guide.
 
 ```ts
-import { createSampleClient, SAMPLE_NICKNAME } from 'eternal-return-api/testing'
+import { createSampleClient, SAMPLE_NICKNAME } from 'eternal-return-api-lite/testing'
 
 const er = createSampleClient()
 const user = await er.getUserByNickname(SAMPLE_NICKNAME)
 ```
 
 Requests not in the sample get the real API's not-found answer: HTTP 200 with `code: 404`. `sampleFetch()` is the `fetch` behind it, if you build the client yourself.
-
-## Discord bot example
-
-[examples/discord-bot](https://github.com/adgjmptw2/eternal-return-api/tree/main/examples/discord-bot) has two commands. `/er nickname` shows current ranked RP, a recent games summary, most played characters and the last five games. `/er-watch nickname` posts the player's results in the channel as they finish games, using `watchGames`.
-
-## MCP server
-
-The package includes an [MCP](https://modelcontextprotocol.io) server, so AI assistants such as Claude can look up players and games.
-
-```json
-{
-  "mcpServers": {
-    "eternal-return": {
-      "command": "npx",
-      "args": ["-y", "-p", "eternal-return-api", "eternal-return-mcp"],
-      "env": { "ER_API_KEY": "your key" }
-    }
-  }
-}
-```
-
-| Tool | Input | Returns |
-|---|---|---|
-| `player_profile` | `nickname`, `games` (1-50, default 20) | ranked tier and RP, summary of recent normal and ranked games, most played characters, recent games with names |
-| `game_detail` | `gameId` | everyone in the game, by team, AI players marked |
-| `top_ranks` | `limit` (1-100, default 20) | top players of the current ranked season |
-
-Names are in Korean by default. Set `ER_LANGUAGE` (for example `English`) to change it.
 
 ## Notes from running ERCraft
 

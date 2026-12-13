@@ -5,9 +5,6 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "bin": {
-    "eternal-return-mcp": "./dist/mcp.js"
-  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -20,19 +17,13 @@
   },
   "files": [
     "dist",
-    "samples",
     "README.md",
     "README.ko.md",
-    "GUIDE.md",
-    "GUIDE.ko.md",
-    "DATA.md",
-    "DATA.ko.md",
-    "CHANGELOG.md",
     "LICENSE"
   ],
   "sideEffects": false,
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -50,7 +41,7 @@
     "mcp"
   ],
   "license": "MIT",
-  "author": "김정현 (https://github.com/adgjmptw2)",
+  "author": "Sunwoo Yang (https://github.com/TRNokdu)",
   "devDependencies": {
     "@types/node": "22.10.2",
     "typedoc": "0.28.20",
@@ -58,7 +49,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/adgjmptw2/eternal-return-api.git"
+    "url": "git+https://github.com/TRNokdu/eternal-return-api-lite.git"
   },
-  "homepage": "https://github.com/adgjmptw2/eternal-return-api#readme"
+  "homepage": "https://github.com/TRNokdu/eternal-return-api-lite#readme"
 }

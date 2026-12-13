@@ -1,28 +1,28 @@
-# eternal-return-api
+# eternal-return-api-lite
 
-[![CI](https://github.com/adgjmptw2/eternal-return-api/actions/workflows/ci.yml/badge.svg)](https://github.com/adgjmptw2/eternal-return-api/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/eternal-return-api)](https://www.npmjs.com/package/eternal-return-api)
+[![CI](https://github.com/TRNokdu/eternal-return-api-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/TRNokdu/eternal-return-api-lite/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/eternal-return-api-lite)](https://www.npmjs.com/package/eternal-return-api-lite)
 
 [이터널 리턴 Open API](https://developer.eternalreturn.io)용 비공식 TypeScript 클라이언트입니다.
 
 전적 사이트 [ERCraft](https://ercraft.net)에서 쓰는 코드를 떼어 냈습니다. 요청 속도 제한, 429 재시도, HTTP 200 안에 든 오류 코드, API 버전마다 다른 필드 이름처럼 운영하면서 맞춰 온 부분이 들어 있습니다.
 
-[API 문서](https://adgjmptw2.github.io/eternal-return-api/) · [실전 가이드](GUIDE.ko.md) · [게임 데이터 표](DATA.ko.md)
+[English](README.md) [API 문서](https://trnokdu.github.io/eternal-return-api-lite/)
 
 - 런타임 의존성 없음. 내장 `fetch` 사용, Node 18 이상(CI에서 Node 18, 20, 22, 24 테스트).
 - ESM 전용: `require`가 아니라 `import`로 씁니다.
 - 자주 쓰는 응답은 타입이 있고, 모르는 필드도 그대로 남습니다.
-- Python 버전: [`pip install eternal-return-api`](python/README.ko.md). 새 경기만 받기, 감시, 팀, 티어, 이름 찾기가 똑같이 들어 있습니다.
+
 
 ## 설치
 
 ```sh
-npm install eternal-return-api
+npm install eternal-return-api-lite
 ```
 
 ## 사용
 
 ```ts
-import { ErClient, MatchingMode, groupTeams, rankTier, rpChange, summarizeGames } from 'eternal-return-api'
+import { ErClient, MatchingMode, groupTeams, rankTier, rpChange, summarizeGames } from 'eternal-return-api-lite'
 
 const er = new ErClient({ apiKey: process.env.ER_API_KEY! })
 
@@ -75,7 +75,7 @@ API 키는 [developer.eternalreturn.io](https://developer.eternalreturn.io)에�
 전적 사이트나 봇은 같은 플레이어를 계속 다시 조회합니다. 매번 목록을 처음부터 넘기면 요청이 낭비됩니다. ERCraft는 첫 검색에 5.3초가 걸린 적이 있는데, 이미 저장한 경기를 찾으려고 최신 경기부터 페이지를 넘겼기 때문입니다. `next` 커서로 그 위치로 바로 건너뛰게 바꿔 1.75초로 줄였습니다.
 
 ```ts
-import { isGameFinished } from 'eternal-return-api'
+import { isGameFinished } from 'eternal-return-api-lite'
 
 // 가진 경기 중 가장 최신 것보다 새 경기만. 몇 판이면 요청 1번.
 const { games, newestGameId } = await er.syncUserGames(uid, { after: saved })
@@ -118,7 +118,7 @@ for await (const event of er.watchGames({ uids: () => watched, intervalMs: 60_00
 API는 초당 1회 정도만 허용해서, 사용자가 많은 봇은 금방 막힙니다. 캐시를 켜면 같은 조회는 API를 다시 부르지 않습니다. 기본적으로 꺼져 있습니다.
 
 ```ts
-import { ErClient, MemoryCache } from 'eternal-return-api'
+import { ErClient, MemoryCache } from 'eternal-return-api-lite'
 
 const er = new ErClient({ apiKey, cache: new MemoryCache({ maxEntries: 1000 }) })
 ```
@@ -162,44 +162,16 @@ names.weaponType('Glove')          // 고른 언어의 무기 종류 이름
 
 ## API 키 없이 테스트
 
-`eternal-return-api/testing`은 실제 API 응답과 같은 모양으로 지어낸 샘플을 돌려줍니다. 랭크 2판의 참가자 전원, 상위 랭킹, 필요한 데이터 표와 번역 키가 들어 있습니다. API에서 가져온 것은 없고 이름, 코드, 숫자는 모두 지어낸 값입니다. 필드 이름과 필드 사이의 관계는 실전 가이드에 적은 실제 API 그대로입니다.
+`eternal-return-api-lite/testing`은 실제 API 응답과 같은 모양으로 지어낸 샘플을 돌려줍니다. 랭크 2판의 참가자 전원, 상위 랭킹, 필요한 데이터 표와 번역 키가 들어 있습니다. API에서 가져온 것은 없고 이름, 코드, 숫자는 모두 지어낸 값입니다. 필드 이름과 필드 사이의 관계는 실전 가이드에 적은 실제 API 그대로입니다.
 
 ```ts
-import { createSampleClient, SAMPLE_NICKNAME } from 'eternal-return-api/testing'
+import { createSampleClient, SAMPLE_NICKNAME } from 'eternal-return-api-lite/testing'
 
 const er = createSampleClient()
 const user = await er.getUserByNickname(SAMPLE_NICKNAME)
 ```
 
 샘플에 없는 요청은 실제 API처럼 HTTP 200에 `code: 404`로 옵니다. 클라이언트를 직접 만들 때는 `sampleFetch()`를 `fetch`로 넣으면 됩니다.
-
-## 디스코드 봇 예제
-
-[examples/discord-bot](https://github.com/adgjmptw2/eternal-return-api/tree/main/examples/discord-bot)에는 명령이 두 개 있습니다. `/er 닉네임`은 현재 랭크 RP, 최근 경기 요약, 많이 한 실험체, 최근 5경기를 보여 주고, `/er-watch 닉네임`은 `watchGames`로 그 플레이어가 경기를 끝낼 때마다 채널에 결과를 올립니다.
-
-## MCP 서버
-
-[MCP](https://modelcontextprotocol.io) 서버가 들어 있어서, Claude 같은 AI가 전적과 경기를 직접 조회할 수 있습니다.
-
-```json
-{
-  "mcpServers": {
-    "eternal-return": {
-      "command": "npx",
-      "args": ["-y", "-p", "eternal-return-api", "eternal-return-mcp"],
-      "env": { "ER_API_KEY": "API 키" }
-    }
-  }
-}
-```
-
-| 도구 | 입력 | 결과 |
-|---|---|---|
-| `player_profile` | `nickname`, `games`(1~50, 기본 20) | 랭크 티어와 RP, 최근 일반·랭크 경기 요약, 많이 한 실험체, 이름으로 바꾼 최근 경기 |
-| `game_detail` | `gameId` | 그 경기의 참가자 전원, 팀별로. AI 플레이어는 따로 표시 |
-| `top_ranks` | `limit`(1~100, 기본 20) | 현재 랭크 시즌 상위 플레이어 |
-
-기본 언어는 한국어입니다. `ER_LANGUAGE`(예: `English`)로 바꿀 수 있습니다.
 
 ## ERCraft 운영 메모
 
